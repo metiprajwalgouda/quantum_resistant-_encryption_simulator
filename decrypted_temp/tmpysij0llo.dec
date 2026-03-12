@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — QREF</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0f1b2d;
+      --blue: #2563eb;
+      --border: #e2e8f0;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --radius: 12px;
+      --error: #dc2626;
+      --success: #16a34a;
+    }
+
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+
+    /* NAV */
+    .topnav {
+      background: var(--navy);
+      height: 62px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+
+    .nav-brand-icon {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,.1);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    .nav-brand-name { font-family: 'Instrument Serif', serif; font-size: 17px; color: #fff; }
+
+    .admin-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      background: rgba(234,179,8,.15);
+      color: #fbbf24;
+      border: 1px solid rgba(234,179,8,.3);
+      border-radius: 99px;
+      padding: 2px 9px;
+    }
+
+    .nav-actions { display: flex; gap: 8px; }
+
+    .nav-btn {
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+    }
+
+    .nav-btn-ghost { background: rgba(255,255,255,.08); color: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.1); }
+    .nav-btn-ghost:hover { background: rgba(255,255,255,.14); }
+    .nav-btn-danger { background: rgba(220,38,38,.15); color: #fca5a5; border: 1px solid rgba(220,38,38,.25); }
+    .nav-btn-danger:hover { background: rgba(220,38,38,.25); }
+
+    /* PAGE */
+    .page { max-width: 1060px; margin: 0 auto; padding: 36px 24px 60px; }
+
+    .page-header { margin-bottom: 28px; animation: fadeUp .35s ease both; }
+    .page-header h1 { font-family: 'Instrument Serif', serif; font-size: 26px; color: var(--navy); margin-bottom: 4px; }
+    .page-header p { font-size: 13.5px; color: var(--muted); }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      animation: fadeUp .4s ease both;
+    }
+
+    .stat-card-inner { display: flex; align-items: center; gap: 14px; }
+
+    .stat-icon {
+      width: 42px; height: 42px;
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon-blue { background: #eff6ff; }
+    .stat-icon-green { background: #f0fdf4; }
+    .stat-icon-purple { background: #faf5ff; }
+    .stat-icon-red { background: #fef2f2; }
+
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .stat-value { font-family: 'Instrument Serif', serif; font-size: 26px; color: var(--navy); line-height: 1; }
+    .stat-value.danger { color: var(--error); }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* Users card */
+    .users-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: fadeUp .45s ease .1s both;
+    }
+
+    .users-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .users-head h5 { font-size: 15px; font-weight: 600; color: var(--navy); }
+
+    .btn-sm {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      transition: background .14s;
+    }
+
+    .btn-sm:hover { background: #e2e8f0; }
+
+    /* User rows */
+    .user-row {
+      padding: 16px 24px;
+      border-bottom: 1px solid #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: background .12s;
+    }
+
+    .user-row:last-child { border-bottom: none; }
+    .user-row:hover { background: #fafbff; }
+
+    .user-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+
+    .user-email {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .user-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .badge-admin { background: #fefce8; border: 1px solid #fde68a; color: #b45309; }
+    .badge-blocked { background: #fef2f2; border: 1px solid #fecaca; color: var(--error); }
+
+    .user-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .btn-act {
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all .13s;
+      white-space: nowrap;
+    }
+
+    .btn-block  { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .btn-block:hover { background: #fef3c7; }
+
+    .btn-unblock { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .btn-unblock:hover { background: #dcfce7; }
+
+    .btn-reset { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .btn-reset:hover { background: #dbeafe; }
+
+    .btn-promote { background: #f5f3ff; border-color: #ddd6fe; color: #7c3aed; }
+    .btn-promote:hover { background: #ede9fe; }
+
+    .btn-demote { background: #f8fafc; border-color: var(--border); color: var(--muted); }
+    .btn-demote:hover { background: #f1f5f9; }
+
+    .btn-del { background: #fef2f2; border-color: #fecaca; color: var(--error); }
+    .btn-del:hover { background: #fee2e2; }
+
+    .empty-state { text-align: center; padding: 56px; color: var(--muted); }
+    .spinner-wrap { text-align: center; padding: 48px; }
+
+    .spinner {
+      display: inline-block;
+      width: 26px; height: 26px;
+      border: 2px solid #e2e8f0;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,27,45,.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+      display: none;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(15,27,45,.2);
+      animation: fadeUp .3s ease;
+    }
+
+    .modal-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h5 { font-size: 15px; font-weight: 600; color: var(--navy); }
+
+    .close-btn {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .14s;
+    }
+
+    .close-btn:hover { background: #e2e8f0; }
+
+    .modal-body { padding: 22px 24px; }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .form-label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--navy);
+      background: #fafbfc;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    .form-input:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+
+    .modal-note { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .btn-modal-primary {
+      padding: 10px 22px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .btn-modal-primary:hover { background: #1e3a5f; }
+
+    .btn-modal-cancel {
+      padding: 10px 22px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--navy);
+      transition: background .14s;
+    }
+
+    .btn-modal-cancel:hover { background: #e2e8f0; }
+
+    /* Toast */
+    .toast-wrap { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; }
+
+    .toast {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+      box-shadow: 0 4px 24px rgba(15,27,45,.1);
+      animation: slideIn .25s cubic-bezier(.22,.68,0,1.2);
+      max-width: 300px;
+    }
+
+    .toast-success { border-left-color: #22c55e; }
+    .toast-error { border-left-color: #ef4444; }
+    .toast-info { border-left-color: var(--blue); }
+
+    @keyframes slideIn { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    @media (max-width: 640px) { .stats-row { grid-template-columns: 1fr 1fr; } .user-actions { justify-content: flex-start; } }
+  </style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-left">
+    <div class="nav-brand-icon">🔐</div>
+    <span class="nav-brand-name">QREF</span>
+    <span class="admin-pill">Admin</span>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn nav-btn-ghost" onclick="window.location.href='/dashboard'">← Dashboard</button>
+    <button class="nav-btn nav-btn-danger" onclick="logout()">Sign out</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <h1>Admin dashboard</h1>
+    <p>Manage users, storage, and system settings</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card" style="animation-delay:0s">
+      <div class="stat-card-inner">
+        <div class="stat-icon stat-icon-blue">👥</div>
+        <div><div class="stat-label">Total users</div><div class="stat-value" id="statUsers">—</div></div>
+      </div>
+    </div>
+    <div class="stat-card" style="animation-delay:.04s">
+      <div class="stat-card-inner">
+        <div class="stat-icon stat-icon-green">📁</div>
+        <div><div class="stat-label">Total files</div><div class="stat-value" id="statFiles">—</div></div>
+      </div>
+    </div>
+    <div class="stat-card" style="animation-delay:.08s">
+      <div class="stat-card-inner">
+        <div class="stat-icon stat-icon-purple">☁️</div>
+        <div><div class="stat-label">Storage used</div><div class="stat-value" id="statStorage">—</div></div>
+      </div>
+    </div>
+    <div class="stat-card" style="animation-delay:.12s">
+      <div class="stat-card-inner">
+        <div class="stat-icon stat-icon-red">🚫</div>
+        <div><div class="stat-label">Blocked users</div><div class="stat-value danger" id="statBlocked">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users -->
+  <div class="users-card">
+    <div class="users-head">
+      <h5>👥 User management</h5>
+      <button class="btn-sm" onclick="loadUsers()">↻ Refresh</button>
+    </div>
+    <div id="usersContainer">
+      <div class="spinner-wrap"><div class="spinner"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h5>Reset user password</h5>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">Enter a new password for this user. They will need to sign in again.</p>
+      <label class="form-label">New password</label>
+      <input class="form-input" type="password" id="newPassword" placeholder="Minimum 6 characters" minlength="6"/>
+      <input type="hidden" id="resetUserId"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-modal-primary" onclick="confirmReset()">Reset password</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = '/login';
+
+  function toast(msg, type = 'success') {
+    const wrap = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = (type === 'success' ? '✓ ' : type === 'error' ? '✗ ' : 'ℹ ') + msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  async function loadStats() {
+    try {
+      const res = await fetch('/admin/storage', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) { if (res.status === 403) { toast('Admin privileges required', 'error'); window.location.href = '/dashboard'; } return; }
+      const d = await res.json();
+      document.getElementById('statUsers').textContent = d.total_users ?? 0;
+      document.getElementById('statFiles').textContent = d.total_files ?? 0;
+      document.getElementById('statStorage').textContent = (d.total_storage_MB ?? 0) + ' MB';
+      document.getElementById('statBlocked').textContent = d.blocked_users ?? 0;
+    } catch {}
+  }
+
+  async function loadUsers() {
+    const container = document.getElementById('usersContainer');
+    container.innerHTML = '<div class="spinner-wrap"><div class="spinner"></div></div>';
+
+    try {
+      const res = await fetch('/admin/users', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) { if (res.status === 403) { toast('Admin privileges required', 'error'); window.location.href = '/dashboard'; } return; }
+      const users = await res.json();
+
+      if (!Array.isArray(users) || !users.length) {
+        container.innerHTML = '<div class="empty-state">No users found</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+
+      users.forEach(user => {
+        const isAdmin = user.is_admin || false;
+        const isBlocked = user.is_blocked || false;
+        const initial = (user.email || 'U').charAt(0).toUpperCase();
+
+        const row = document.createElement('div');
+        row.className = 'user-row';
+        row.innerHTML = `
+          <div class="user-avatar">${initial}</div>
+          <div class="user-info">
+            <div class="user-email">
+              ${user.email || 'No email'}
+              ${isAdmin ? '<span class="badge badge-admin">Admin</span>' : ''}
+              ${isBlocked ? '<span class="badge badge-blocked">Blocked</span>' : ''}
+            </div>
+            <div class="user-meta">Files: ${user.file_count || 0} &nbsp;·&nbsp; Storage: ${user.storage_used_mb || 0} MB</div>
+          </div>
+          <div class="user-actions">
+            ${!isBlocked
+              ? `<button class="btn-act btn-block" onclick="blockUser('${user._id}')">🚫 Block</button>`
+              : `<button class="btn-act btn-unblock" onclick="unblockUser('${user._id}')">✓ Unblock</button>`}
+            <button class="btn-act btn-reset" onclick="openReset('${user._id}')">🔑 Reset PW</button>
+            ${!isAdmin
+              ? `<button class="btn-act btn-promote" onclick="promoteUser('${user._id}')">↑ Make admin</button>`
+              : `<button class="btn-act btn-demote" onclick="demoteUser('${user._id}')">↓ Remove admin</button>`}
+            ${!isAdmin
+              ? `<button class="btn-act btn-del" onclick="deleteUser('${user._id}')">✕ Delete</button>`
+              : ''}
+          </div>`;
+        container.appendChild(row);
+      });
+    } catch {
+      container.innerHTML = '<div class="empty-state" style="color:#dc2626">Failed to load users. Please try again.</div>';
+    }
+  }
+
+  async function blockUser(id) {
+    if (!confirm('Block this user? They will lose access.')) return;
+    try {
+      const res = await fetch(`/admin/users/${id}/block`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+      const d = await res.json();
+      if (res.ok) { toast('User blocked'); loadUsers(); loadStats(); }
+      else toast(d.error || 'Failed to block user', 'error');
+    } catch { toast('Failed to block user', 'error'); }
+  }
+
+  async function unblockUser(id) {
+    if (!confirm('Unblock this user?')) return;
+    try {
+      const res = await fetch(`/admin/users/${id}/unblock`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+      const d = await res.json();
+      if (res.ok) { toast('User unblocked'); loadUsers(); loadStats(); }
+      else toast(d.error || 'Failed to unblock', 'error');
+    } catch { toast('Failed to unblock user', 'error'); }
+  }
+
+  function openReset(id) {
+    document.getElementById('resetUserId').value = id;
+    document.getElementById('newPassword').value = '';
+    document.getElementById('resetModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resetModal').classList.remove('open');
+  }
+
+  async function confirmReset() {
+    const id = document.getElementById('resetUserId').value;
+    const pw = document.getElementById('newPassword').value;
+    if (!pw || pw.length < 6) { toast('Password must be at least 6 characters', 'error'); return; }
+    try {
+      const res = await fetch(`/admin/users/${id}/reset-password`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ new_password: pw })
+      });
+      const d = await res.json();
+      if (res.ok) { toast('Password reset successfully'); closeModal(); }
+      else toast(d.error || 'Reset failed', 'error');
+    } catch { toast('Reset failed', 'error'); }
+  }
+
+  async function promoteUser(id) {
+    if (!confirm('Promote this user to admin?')) return;
+    try {
+      const res = await fetch(`/admin/users/${id}/promote`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+      const d = await res.json();
+      if (res.ok) { toast('User promoted to admin'); loadUsers(); }
+      else toast(d.error || 'Failed to promote', 'error');
+    } catch { toast('Failed to promote', 'error'); }
+  }
+
+  async function demoteUser(id) {
+    if (!confirm('Remove admin privileges from this user?')) return;
+    try {
+      const res = await fetch(`/admin/users/${id}/demote`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+      const d = await res.json();
+      if (res.ok) { toast('Admin privileges removed'); loadUsers(); }
+      else toast(d.error || 'Failed to demote', 'error');
+    } catch { toast('Failed to demote', 'error'); }
+  }
+
+  async function deleteUser(id) {
+    if (!confirm('⚠️ Permanently delete this user and ALL their files? This cannot be undone.')) return;
+    try {
+      const res = await fetch(`/admin/users/${id}/delete`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+      const d = await res.json();
+      if (res.ok) { toast(`User deleted. ${d.files_deleted || 0} files removed.`); loadUsers(); loadStats(); }
+      else toast(d.error || 'Delete failed', 'error');
+    } catch { toast('Delete failed', 'error'); }
+  }
+
+  function logout() {
+    if (confirm('Sign out?')) { localStorage.removeItem('token'); window.location.href = '/login'; }
+  }
+
+  document.getElementById('resetModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  loadStats();
+  loadUsers();
+</script>
+</body>
+</html>

@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantum Shield — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+         :root {
+            --white: #ffffff;
+            --off: #f7f7f5;
+            --ink: #0f0f0f;
+            --muted: #6b6b6b;
+            --border: #e2e2e2;
+            --accent: #1a1a2e;
+            --blue: #0ea5e9;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warn: #f59e0b;
+            --radius: 12px;
+            --shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
+        }
+        
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--off);
+            min-height: 100vh;
+            color: var(--ink);
+        }
+        /* ── Navbar ── */
+        
+        .nav {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+            text-decoration: none;
+        }
+        
+        .nav-brand-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-brand-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .nav-user {
+            font-size: 13px;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+        }
+        
+        .btn-logout {
+            background: none;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-logout:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        /* ── Page layout ── */
+        
+        .page {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        /* ── Stats bar ── */
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+        
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        
+        .stat-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        /* ── Upload card ── */
+        
+        .upload-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+        }
+        
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title svg {
+            width: 16px;
+            height: 16px;
+            color: var(--muted);
+        }
+        
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--blue);
+            background: rgba(14, 165, 233, 0.04);
+        }
+        
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .drop-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .drop-text {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        
+        .drop-text strong {
+            color: var(--ink);
+        }
+        
+        .drop-filename {
+            display: none;
+            font-size: 13px;
+            font-family: 'DM Mono', monospace;
+            color: var(--accent);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-upload {
+            width: 100%;
+            margin-top: 14px;
+            background: var(--accent);
+            color: var(--white);
+            border: none;
+            border-radius: 9px;
+            padding: 12px;
+            font-family: 'Sora', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-upload:hover {
+            background: #16213e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-upload:disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .btn-upload svg {
+            width: 16px;
+            height: 16px;
+        }
+        /* progress bar */
+        
+        .progress-wrap {
+            display: none;
+            margin-top: 12px;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--blue);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+            text-align: center;
+        }
+        /* ── Toast ── */
+        
+        .toast-wrap {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        
+        .toast {
+            background: var(--ink);
+            color: var(--white);
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 320px;
+        }
+        
+        .toast.success {
+            background: #14532d;
+        }
+        
+        .toast.error {
+            background: #7f1d1d;
+        }
+        
+        .toast.warn {
+            background: #78350f;
+        }
+        
+        .toast-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .toast.success .toast-dot {
+            background: var(--success);
+        }
+        
+        .toast.error .toast-dot {
+            background: var(--danger);
+        }
+        
+        .toast.warn .toast-dot {
+            background: var(--warn);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        /* ── Files card ── */
+        
+        .files-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .files-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .files-header .section-title {
+            margin-bottom: 0;
+        }
+        
+        .btn-refresh {
+            background: none;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Sora', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-refresh:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+        
+        .btn-refresh svg {
+            width: 13px;
+            height: 13px;
+        }
+        /* file table */
+        
+        .file-list {
+            padding: 8px 0;
+        }
+        
+        .file-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            transition: background 0.15s;
+            border-bottom: 1px solid var(--off);
+        }
+        
+        .file-row:last-child {
+            border-bottom: none;
+        }
+        
+        .file-row:hover {
+            background: var(--off);
+        }
+        
+        .file-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: var(--off);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .file-icon svg {
+            width: 18px;
+            height: 18px;
+            color: var(--muted);
+        }
+        
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .file-meta {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+            margin-top: 2px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-family: 'DM Mono', monospace;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.3px;
+        }
+        
+        .badge-enc {
+            background: rgba(14, 165, 233, 0.1);
+            color: #0369a1;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .btn-action {
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            background: var(--white);
+            padding: 7px 12px;
+            font-family: 'Sora', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--ink);
+        }
+        
+        .btn-action svg {
+            width: 13px;
+            height: 13px;
+        }
+        
+        .btn-action.download:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+            background: rgba(14, 165, 233, 0.05);
+        }
+        
+        .btn-action.delete:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+        
+        .btn-action:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        /* empty & loading states */
+        
+        .state-msg {
+            padding: 56px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+        
+        .state-msg svg {
+            width: 40px;
+            height: 40px;
+            opacity: 0.3;
+            margin: 0 auto 12px;
+            display: block;
+        }
+        
+        .state-msg p {
+            font-size: 14px;
+        }
+        
+        .state-msg small {
+            font-size: 12px;
+            font-family: 'DM Mono', monospace;
+            display: block;
+            margin-top: 4px;
+        }
+        
+        .spin {
+            width: 24px;
+            height: 24px;
+            border: 2.5px solid var(--border);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto 12px;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .file-actions {
+                flex-direction: column;
+            }
+            .nav {
+                padding: 0 16px;
+            }
+            .page {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="nav">
+        <a href="/dashboard" class="nav-brand">
+            <div class="nav-brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"/>
+      </svg>
+            </div>
+            Quantum Resistant Encryption Simulator
+        </a>
+        <div class="nav-right">
+            <span class="nav-user" id="nav-username">—</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Toast container -->
+    <div class="toast-wrap" id="toast-wrap"></div>
+
+    <!-- Page -->
+    <div class="page">
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Files</div>
+                <div class="stat-value" id="stat-total">—</div>
+                <div class="stat-sub">encrypted &amp; stored</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Encryption</div>
+                <div class="stat-value" style="font-size:16px; padding-top:4px;">Kyber-768</div>
+                <div class="stat-sub">+ AES-256-CBC</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Account</div>
+                <div class="stat-value" id="stat-role" style="font-size:16px; padding-top:4px;">—</div>
+                <div class="stat-sub" id="stat-email">—</div>
+            </div>
+        </div>
+
+        <!-- Upload -->
+        <div class="upload-card">
+            <div class="section-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>                Upload &amp; Encrypt File
+            </div>
+
+            <div class="drop-zone" id="drop-zone">
+                <input type="file" id="file-input" onchange="onFileSelect(this)" />
+                <div class="drop-icon">🔒</div>
+                <div class="drop-text"><strong>Click to browse</strong> or drag &amp; drop a file</div>
+                <div class="drop-text" style="font-size:12px; margin-top:4px;">File will be encrypted with Kyber-768 + AES-256 before storing</div>
+                <div class="drop-filename" id="drop-filename"></div>
+            </div>
+
+            <div class="progress-wrap" id="progress-wrap">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-label" id="progress-label">Encrypting…</div>
+            </div>
+
+            <button class="btn-upload" id="btn-upload" onclick="uploadFile()" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Select a file first
+    </button>
+        </div>
+
+        <!-- File list -->
+        <div class="files-card">
+            <div class="files-header">
+                <div class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg> My Encrypted Files
+                </div>
+                <button class="btn-refresh" onclick="loadFiles()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Refresh
+      </button>
+            </div>
+            <div class="file-list" id="file-list">
+                <div class="state-msg">
+                    <div class="spin"></div>
+                    <p>Loading your files…</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- /page -->
+
+    <script>
+        // Always use the same server that served this page — works on any port
+        const API = window.location.origin;
+
+        // ── Auth guard ────────────────────────────────────────────────────────────
+        const token = localStorage.getItem("token");
+        if (!token) {
+            window.location.href = "/";
+        }
+
+        function authHeaders() {
+            return {
+                "Authorization": "Bearer " + token
+            };
+        }
+
+        // ── Toast ─────────────────────────────────────────────────────────────────
+        function toast(msg, type = "success") {
+            const wrap = document.getElementById("toast-wrap");
+            const el = document.createElement("div");
+            el.className = "toast " + type;
+            el.innerHTML = `<span class="toast-dot"></span>${msg}`;
+            wrap.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        // ── Load profile ──────────────────────────────────────────────────────────
+        async function loadProfile() {
+            try {
+                const res = await fetch(`${API}/api/user/profile`, {
+                    headers: authHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const name = data.username || data.name || localStorage.getItem("username") || "User";
+                    document.getElementById("nav-username").textContent = name;
+                    document.getElementById("stat-role").textContent =
+                        data.role.charAt(0).toUpperCase() + data.role.slice(1);
+                    document.getElementById("stat-email").textContent = data.email || "—";
+                } else {
+                    // token expired
+                    if (res.status === 401) doLogout();
+                }
+            } catch (e) {
+                // offline – show from localStorage
+                document.getElementById("nav-username").textContent =
+                    localStorage.getItem("username") || "User";
+                document.getElementById("stat-role").textContent =
+                    (localStorage.getItem("role") || "user");
+            }
+        }
+
+        // ── File select ───────────────────────────────────────────────────────────
+        function onFileSelect(input) {
+            if (!input.files.length) return;
+            const name = input.files[0].name;
+            document.getElementById("drop-filename").style.display = "block";
+            document.getElementById("drop-filename").textContent = "📄 " + name;
+            const btn = document.getElementById("btn-upload");
+            btn.disabled = false;
+            btn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Encrypt &amp; Upload "${name}"`;
+        }
+
+        // Drag-and-drop visual
+        const dz = document.getElementById("drop-zone");
+        dz.addEventListener("dragover", e => {
+            e.preventDefault();
+            dz.classList.add("drag-over");
+        });
+        dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+        dz.addEventListener("drop", e => {
+            e.preventDefault();
+            dz.classList.remove("drag-over");
+            const fi = document.getElementById("file-input");
+            fi.files = e.dataTransfer.files;
+            onFileSelect(fi);
+        });
+
+        // ── Upload ────────────────────────────────────────────────────────────────
+        async function uploadFile() {
+            const fi = document.getElementById("file-input");
+            if (!fi.files.length) {
+                toast("Please select a file first.", "warn");
+                return;
+            }
+
+            const file = fi.files[0];
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const btn = document.getElementById("btn-upload");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spin" style="width:16px;height:16px;border-width:2px;margin:0"></span> Encrypting…`;
+
+            const pw = document.getElementById("progress-wrap");
+            const pf = document.getElementById("progress-fill");
+            const pl = document.getElementById("progress-label");
+            pw.style.display = "block";
+            pf.style.width = "30%";
+            pl.textContent = "Uploading…";
+
+            try {
+                pf.style.width = "60%";
+                pl.textContent = "Encrypting with Kyber-768 + AES-256…";
+
+                const res = await fetch(`${API}/api/file/upload`, {
+                    method: "POST",
+                    headers: authHeaders(),
+                    body: formData,
+                });
+                const data = await res.json();
+
+                pf.style.width = "100%";
+                pl.textContent = "Done!";
+
+                if (res.ok) {
+                    toast(`"${file.name}" encrypted &amp; uploaded!`, "success");
+                    fi.value = "";
+                    document.getElementById("drop-filename").style.display = "none";
+                    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Select a file first`;
+                    btn.disabled = true;
+                    loadFiles();
+                } else {
+                    toast(data.error || "Upload failed.", "error");
+                    btn.disabled = false;
+                    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Retry Upload`;
+                }
+            } catch (e) {
+                toast("Server unreachable. Is backend running?", "error");
+                btn.disabled = false;
+                btn.textContent = "Retry Upload";
+            } finally {
+                setTimeout(() => {
+                    pw.style.display = "none";
+                    pf.style.width = "0%";
+                }, 1500);
+            }
+        }
+
+        // ── Load files ────────────────────────────────────────────────────────────
+        async function loadFiles() {
+            const list = document.getElementById("file-list");
+            list.innerHTML = `<div class="state-msg"><div class="spin"></div><p>Loading…</p></div>`;
+
+            try {
+                const res = await fetch(`${API}/api/file/list`, {
+                    headers: authHeaders()
+                });
+                const data = await res.json();
+
+                if (res.status === 401) {
+                    doLogout();
+                    return;
+                }
+
+                if (!res.ok) {
+                    list.innerHTML = `<div class="state-msg"><p style="color:var(--danger)">${data.error || "Failed to load files."}</p></div>`;
+                    return;
+                }
+
+                const files = data.files || [];
+                document.getElementById("stat-total").textContent = files.length;
+
+                if (!files.length) {
+                    list.innerHTML = `
+          <div class="state-msg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+            <p>No files yet</p>
+            <small>Upload a file above to get started</small>
+          </div>`;
+                    return;
+                }
+
+                list.innerHTML = "";
+                files.forEach(f => list.appendChild(buildRow(f)));
+
+            } catch (e) {
+                list.innerHTML = `<div class="state-msg"><p>Cannot reach server.</p><small>Is the backend running on port 5000?</small></div>`;
+            }
+        }
+
+        // ── Build file row ────────────────────────────────────────────────────────
+        function buildRow(f) {
+            const div = document.createElement("div");
+            div.className = "file-row";
+            div.id = "row-" + f._id;
+
+            const ext = (f.filename || "").split(".").pop().toUpperCase().slice(0, 4) || "FILE";
+
+            const encTime = f.encryption_time ?
+                `<span>⚡ ${f.encryption_time}s</span>` : "";
+            const hash = f.file_hash ?
+                `<span title="${f.file_hash}">SHA-256: ${f.file_hash.slice(0,12)}…</span>` : "";
+
+            div.innerHTML = `
+      <div class="file-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+      </div>
+      <div class="file-info">
+        <div class="file-name">${escHtml(f.filename || "Unnamed file")}</div>
+        <div class="file-meta">
+          <span class="badge badge-enc">🔐 AES-256 + Kyber</span>
+          ${encTime}
+          ${hash}
+        </div>
+      </div>
+      <div class="file-actions">
+        <button class="btn-action download" onclick="downloadFile('${f._id}', '${escHtml(f.filename)}', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Decrypt
+        </button>
+        <button class="btn-action delete" onclick="deleteFile('${f._id}', '${escHtml(f.filename)}', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          Delete
+        </button>
+      </div>`;
+            return div;
+        }
+
+        // ── Download ──────────────────────────────────────────────────────────────
+        async function downloadFile(id, filename, btn) {
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spin" style="width:13px;height:13px;border-width:2px;margin:0"></span>`;
+            toast(`Decrypting "${filename}"…`, "success");
+
+            try {
+                const res = await fetch(`${API}/api/file/download/${id}`, {
+                    headers: authHeaders(),
+                });
+
+                if (res.status === 401) {
+                    doLogout();
+                    return;
+                }
+                if (!res.ok) {
+                    const d = await res.json().catch(() => ({}));
+                    toast(d.error || "Download failed.", "error");
+                    return;
+                }
+
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename || "decrypted_file";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                toast(`"${filename}" downloaded!`, "success");
+
+            } catch (e) {
+                toast("Server unreachable.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Decrypt`;
+            }
+        }
+
+        // ── Delete ────────────────────────────────────────────────────────────────
+        async function deleteFile(id, filename, btn) {
+            if (!confirm(`Delete "${filename}"?\n\nThis will remove the encrypted file and cannot be undone.`)) return;
+
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API}/api/file/delete/${id}`, {
+                    method: "DELETE",
+                    headers: authHeaders(),
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    const row = document.getElementById("row-" + id);
+                    if (row) row.remove();
+                    toast(`"${filename}" deleted.`, "warn");
+                    // update counter
+                    const cur = parseInt(document.getElementById("stat-total").textContent) || 1;
+                    document.getElementById("stat-total").textContent = Math.max(0, cur - 1);
+                    // show empty state if needed
+                    if (!document.querySelectorAll(".file-row").length) loadFiles();
+                } else {
+                    toast(data.error || "Delete failed.", "error");
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                toast("Server unreachable.", "error");
+                btn.disabled = false;
+            }
+        }
+
+        // ── Logout ────────────────────────────────────────────────────────────────
+        function doLogout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("username");
+            localStorage.removeItem("role");
+            window.location.href = "/";
+        }
+
+        function logout() {
+            doLogout();
+        }
+
+        // ── Utils ─────────────────────────────────────────────────────────────────
+        function escHtml(s) {
+            return String(s)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        // ── Init ──────────────────────────────────────────────────────────────────
+        loadProfile();
+        loadFiles();
+    </script>
+</body>
+
+</html>

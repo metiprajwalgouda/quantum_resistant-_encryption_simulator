@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantum Shield — Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+         :root {
+            --white: #ffffff;
+            --off: #f7f7f5;
+            --ink: #0f0f0f;
+            --muted: #6b6b6b;
+            --border: #e2e2e2;
+            --accent: #1a1a2e;
+            --blue: #0ea5e9;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --radius: 14px;
+            --shadow: 0 4px 40px rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--white);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 20% 20%, rgba(14, 165, 233, 0.06) 0%, transparent 60%), radial-gradient(ellipse 50% 60% at 80% 80%, rgba(26, 26, 46, 0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, #d1d1d1 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        
+        .card {
+            position: relative;
+            z-index: 10;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            padding: 44px 40px 40px;
+            animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+        
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .brand-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .brand-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: -0.3px;
+        }
+        
+        .brand-sub {
+            font-size: 10px;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 1px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--off);
+            border-radius: 9px;
+            padding: 4px;
+            margin-bottom: 28px;
+            position: relative;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 9px 0;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: color 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tab-btn.active {
+            color: var(--ink);
+        }
+        
+        .tab-slider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            width: calc(50% - 4px);
+            background: var(--white);
+            border-radius: 7px;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            left: 4px;
+        }
+        
+        .tabs[data-tab="register"] .tab-slider {
+            transform: translateX(calc(100%));
+        }
+        
+        .form-panel {
+            display: none;
+        }
+        
+        .form-panel.active {
+            display: block;
+            animation: fadeIn 0.2s ease both;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .form-heading {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .form-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+        
+        .field {
+            margin-bottom: 16px;
+        }
+        
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+        
+        .field input {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 14px;
+            font-family: 'Sora', sans-serif;
+            font-size: 14px;
+            color: var(--ink);
+            background: var(--white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .field input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+        }
+        
+        .field input::placeholder {
+            color: #bbb;
+        }
+        
+        .pw-wrap {
+            position: relative;
+        }
+        
+        .pw-wrap input {
+            padding-right: 42px;
+        }
+        
+        .pw-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            padding: 0;
+        }
+        
+        .pw-toggle:hover {
+            color: var(--ink);
+        }
+        
+        .forgot {
+            text-align: right;
+            margin-top: -8px;
+            margin-bottom: 16px;
+        }
+        
+        .forgot a {
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: none;
+        }
+        
+        .forgot a:hover {
+            color: var(--blue);
+        }
+        
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: var(--white);
+            border: none;
+            border-radius: 9px;
+            padding: 13px;
+            font-family: 'Sora', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #16213e;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(15, 15, 15, 0.18);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .msg {
+            display: none;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        
+        .msg.error {
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            display: block;
+        }
+        
+        .msg.success {
+            background: #f0fdf4;
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+            display: block;
+        }
+        
+        .strength-bar {
+            height: 3px;
+            border-radius: 4px;
+            background: var(--border);
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s, background 0.3s;
+        }
+        
+        .strength-label {
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        
+        .security-note {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .security-note svg {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .terms {
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center;
+            margin-top: 14px;
+            line-height: 1.6;
+        }
+        
+        .terms a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"/>
+      </svg>
+            </div>
+            <div>
+                <div class="brand-name">Quantum Resistant Encryption Simulator</div>
+                <div class="brand-sub">Post-Quantum Encryption</div>
+            </div>
+        </div>
+
+        <div class="tabs" id="tabs" data-tab="login">
+            <div class="tab-slider"></div>
+            <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+            <button class="tab-btn" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <!-- LOGIN -->
+        <div class="form-panel active" id="panel-login">
+            <div class="form-heading">Welcome back</div>
+            <div class="form-sub">Sign in to access your encrypted vault</div>
+            <div class="msg" id="login-msg"></div>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <div class="pw-wrap">
+                    <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+                    <button class="pw-toggle" type="button" onclick="togglePw('login-password',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+                </div>
+            </div>
+            <div class="forgot"><a href="#">Forgot password?</a></div>
+            <button class="btn-primary" id="login-btn" onclick="doLogin()">
+      <span id="login-btn-text">Sign In</span>
+      <div class="spinner" id="login-spinner"></div>
+    </button>
+            <div class="security-note">
+            </div>
+        </div>
+
+        <!-- REGISTER -->
+        <div class="form-panel" id="panel-register">
+            <div class="form-heading">Create account</div>
+            <div class="form-sub">Generate your quantum-resistant key pair</div>
+            <div class="msg" id="register-msg"></div>
+            <div class="field">
+                <label>Username</label>
+                <input type="text" id="reg-username" placeholder="choose_username" autocomplete="username" />
+            </div>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <div class="pw-wrap">
+                    <input type="password" id="reg-password" placeholder="••••••••" oninput="checkStrength(this.value)" autocomplete="new-password" />
+                    <button class="pw-toggle" type="button" onclick="togglePw('reg-password',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                </div>
+                <div class="strength-bar">
+                    <div class="strength-fill" id="strength-fill"></div>
+                </div>
+                <div class="strength-label" id="strength-label"></div>
+            </div>
+            <div class="field">
+                <label>Confirm Password</label>
+                <div class="pw-wrap">
+                    <input type="password" id="reg-confirm" placeholder="••••••••" autocomplete="new-password" />
+                    <button class="pw-toggle" type="button" onclick="togglePw('reg-confirm',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+                </div>
+            </div>
+            <button class="btn-primary" id="reg-btn" onclick="doRegister()">
+      <span id="reg-btn-text">Create Account</span>
+      <div class="spinner" id="reg-spinner"></div>
+    </button>
+            <div class="terms">
+                By registering you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </div>
+            <div class="security-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg> Dilithium signature on
+                registration
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Always use the same server that served this page — works on any port
+        const API = window.location.origin;
+
+        function switchTab(tab) {
+            document.getElementById("tabs").dataset.tab = tab;
+            document.querySelectorAll(".tab-btn").forEach((b, i) => {
+                b.classList.toggle("active", (i === 0 && tab === "login") || (i === 1 && tab === "register"));
+            });
+            document.querySelectorAll(".form-panel").forEach(p => p.classList.remove("active"));
+            document.getElementById("panel-" + tab).classList.add("active");
+            clearMsgs();
+        }
+
+        function clearMsgs() {
+            ["login-msg", "register-msg"].forEach(id => {
+                const el = document.getElementById(id);
+                el.className = "msg";
+                el.textContent = "";
+            });
+        }
+
+        function showMsg(id, type, text) {
+            const el = document.getElementById(id);
+            el.className = "msg " + type;
+            el.textContent = text;
+        }
+
+        function setLoading(btnId, spinnerId, textId, on) {
+            document.getElementById(btnId).classList.toggle("loading", on);
+            document.getElementById(textId).style.display = on ? "none" : "";
+            document.getElementById(spinnerId).style.display = on ? "block" : "none";
+        }
+
+        function togglePw(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            const isText = inp.type === "text";
+            inp.type = isText ? "password" : "text";
+            btn.innerHTML = isText ?
+                `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>` :
+                `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+        }
+
+        function checkStrength(val) {
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+            const lvls = [{
+                w: "0%",
+                bg: "transparent",
+                t: ""
+            }, {
+                w: "25%",
+                bg: "#ef4444",
+                t: "Weak"
+            }, {
+                w: "50%",
+                bg: "#f97316",
+                t: "Fair"
+            }, {
+                w: "75%",
+                bg: "#eab308",
+                t: "Good"
+            }, {
+                w: "100%",
+                bg: "#22c55e",
+                t: "Strong"
+            }, ];
+            const l = lvls[score];
+            const fill = document.getElementById("strength-fill");
+            fill.style.width = l.w;
+            fill.style.background = l.bg;
+            const lbl = document.getElementById("strength-label");
+            lbl.textContent = l.t;
+            lbl.style.color = l.bg;
+        }
+
+        async function doLogin() {
+            const email = document.getElementById("login-email").value.trim();
+            const password = document.getElementById("login-password").value;
+            if (!email || !password) return showMsg("login-msg", "error", "Please fill in all fields.");
+
+            setLoading("login-btn", "login-spinner", "login-btn-text", true);
+            clearMsgs();
+            try {
+                const res = await fetch(`${API}/api/user/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.token) {
+                    // Store FIRST, then redirect — localStorage is synchronous so this is safe
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("username", data.username || email);
+                    localStorage.setItem("role", data.role || "user");
+                    showMsg("login-msg", "success", "Login successful! Redirecting…");
+                    // location.replace = no back-button loop, href = keeps history
+                    // Small delay just to show the success message visually
+                    setTimeout(() => {
+                        window.location.replace(window.location.origin + "/dashboard");
+                    }, 400);
+                } else {
+                    showMsg("login-msg", "error", data.error || data.message || "Login failed.");
+                }
+            } catch (e) {
+                showMsg("login-msg", "error", "Cannot reach server. Is the backend running on port 5000?");
+            } finally {
+                setLoading("login-btn", "login-spinner", "login-btn-text", false);
+            }
+        }
+
+        async function doRegister() {
+            const username = document.getElementById("reg-username").value.trim();
+            const email = document.getElementById("reg-email").value.trim();
+            const password = document.getElementById("reg-password").value;
+            const confirm = document.getElementById("reg-confirm").value;
+
+            if (!username || !email || !password || !confirm)
+                return showMsg("register-msg", "error", "Please fill in all fields.");
+            if (password !== confirm)
+                return showMsg("register-msg", "error", "Passwords do not match.");
+            if (password.length < 6)
+                return showMsg("register-msg", "error", "Password must be at least 6 characters.");
+
+            setLoading("reg-btn", "reg-spinner", "reg-btn-text", true);
+            clearMsgs();
+            try {
+                const res = await fetch(`${API}/api/user/register`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg("register-msg", "success", "Account created! Switching to login…");
+                    setTimeout(() => switchTab("login"), 1400);
+                } else {
+                    showMsg("register-msg", "error", data.error || data.message || "Registration failed.");
+                }
+            } catch (e) {
+                showMsg("register-msg", "error", "Cannot reach server. Is the backend running on port 5000?");
+            } finally {
+                setLoading("reg-btn", "reg-spinner", "reg-btn-text", false);
+            }
+        }
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+                document.getElementById("tabs").dataset.tab === "login" ? doLogin() : doRegister();
+            }
+        });
+
+        // Already logged in? Skip to dashboard
+        if (localStorage.getItem("token")) {
+            window.location.replace("/dashboard");
+        }
+
+        // /register redirects here with ?tab=register — auto open that tab
+        if (new URLSearchParams(window.location.search).get("tab") === "register") {
+            switchTab("register");
+        }
+    </script>
+</body>
+
+</html>
